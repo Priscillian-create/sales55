@@ -1721,78 +1721,60 @@
         <span id="notification-message">Operation completed successfully!</span>
     </div>
     
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-    
-    <script>
-        // Initialize Firebase
-        const firebaseConfig = {
-            apiKey: "AIzaSyBNs0xDtFR97iFgDQlxn8ueLxFJA4L60Gc",
-            authDomain: "pagerry.com", // FIX: Updated to use custom domain
-            databaseURL: "https://point-of-sale-2cc64-default-rtdb.firebaseio.com",
-            projectId: "point-of-sale-2cc64",
-            storageBucket: "point-of-sale-2cc64.firebasestorage.app",
-            messagingSenderId: "365581311369",
-            appId: "1:365581311369:web:688fb59bffae277a6ed558",
-            measurementId: "G-VGS89T5DSF"
-        };
+   <!-- Firebase App (the core Firebase SDK) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 
-        // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-        const rtdb = firebase.database();
+<script>
+  // ✅ Correct Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyBNs0xDtFR97iFgDQlxn8ueLxFJA4L60Gc",
+    authDomain: "point-of-sale-2cc64.firebaseapp.com", // fixed
+    databaseURL: "https://point-of-sale-2cc64-default-rtdb.firebaseio.com",
+    projectId: "point-of-sale-2cc64",
+    storageBucket: "point-of-sale-2cc64.appspot.com", // fixed
+    messagingSenderId: "365581311369",
+    appId: "1:365581311369:web:688fb59bffae277a6ed558",
+    measurementId: "G-VGS89T5DSF"
+  };
 
-        // FIX: Replaced deprecated enablePersistence with new FirestoreSettings.cache
-        // Fixed the merge parameter to properly prevent overriding settings
-        try {
-            db.settings({
-                cache: firebase.firestore.PersistentCacheLocal
-            });
-            console.log("Firestore persistence enabled.");
-        } catch (err) {
-            console.log('Error enabling persistence:', err);
-        }
-        
-        // FIX: Removed problematic ServiceWorker blob registration.
-        // For a real deployment, create a separate 'sw.js' file and register it like this:
-        // if ('serviceWorker' in navigator) {
-        //   window.addEventListener('load', () => {
-        //     navigator.serviceWorker.register('/sw.js')
-        //       .then(registration => console.log('SW registered'))
-        //       .catch(error => console.log('SW registration failed'));
-        //   });
-        // }
-        // For this single-file example, we are commenting it out to prevent the console error.
-        
-        // PWA Install Prompt
-        let deferredPrompt;
-        const installBtn = document.getElementById('install-btn');
-        
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            installBtn.style.display = 'flex';
-        });
-        
-        installBtn.addEventListener('click', async () => {
-            if (!deferredPrompt) return;
-            
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            
-            if (outcome === 'accepted') {
-                console.log('User accepted the install prompt');
-                installBtn.style.display = 'none';
-            } else {
-                console.log('User dismissed the install prompt');
-            }
-            
-            deferredPrompt = null;
-        });
+  // ✅ Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const rtdb = firebase.database();
+
+  // ✅ Enable offline persistence for Firestore
+  firebase.firestore().enablePersistence()
+    .then(() => console.log("Firestore persistence enabled."))
+    .catch((err) => console.warn("Error enabling persistence:", err));
+
+  // ✅ PWA Install Prompt Setup
+  let deferredPrompt;
+  const installBtn = document.getElementById('install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'flex';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+
+    if (outcome === 'accepted') {
+      console.log('User accepted the install prompt');
+      installBtn.style.display = 'none';
+    } else {
+      console.log('User dismissed the install prompt');
+    }
+    deferredPrompt = null;
+  });
         
         // Online/Offline Detection
         const offlineIndicator = document.getElementById('offline-indicator');
